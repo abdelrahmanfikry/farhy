@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>لوحة المالك · فرحي</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2317130f'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23c9a86a'%3E♥%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="farhy.css?v=1">
+</head>
+<body>
+  <main class="auth-form" id="loginView" hidden style="min-height:100vh">
+    <form class="auth-card card" id="loginForm">
+      <a class="logo" href="./"><i>♥</i>فرحي</a>
+      <h1 style="margin-top:18px">لوحة المالك</h1>
+      <p>للمالك بس — ادخل بحسابك</p>
+      <div class="err-box" id="loginErr" hidden></div>
+      <div class="field"><label>الإيميل</label><input name="email" type="email" dir="ltr" required autocomplete="username"></div>
+      <div class="field"><label>الباسورد</label><input name="password" type="password" dir="ltr" required autocomplete="current-password"></div>
+      <button class="btn btn-dark btn-block">دخول</button>
+    </form>
+  </main>
+
+  <div id="appView" hidden>
+    <header class="app-top"><div class="wrap">
+      <a class="logo" href="./" style="font-size:1.5rem"><i style="width:32px;height:32px">♥</i>فرحي <small style="font:500 .8rem var(--f-ar);color:var(--muted)">· لوحة المالك</small></a>
+      <div class="who"><span id="who"></span><button class="btn btn-soft btn-sm" id="logout">خروج</button></div>
+    </div></header>
+    <main class="app-main"><div class="wrap">
+      <div class="kpis" id="kpis"></div>
+
+      <section class="card">
+        <div class="toolbar">
+          <h2 style="margin:0;font-family:var(--f-display);font-size:1.6rem;margin-inline-end:auto">الدعوات</h2>
+          <div class="chips" id="filters"></div>
+          <input class="input" id="search" placeholder="بحث بالاسم أو الرابط أو الإيميل…">
+        </div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>العرسان</th><th>الرابط</th><th>صاحب الحساب</th><th>الميعاد</th><th>اتعملت</th><th>الحالة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 6px;font-family:var(--f-display);font-size:1.6rem">الأسعار وبيانات الدفع</h2>
+        <p class="page-sub" style="margin-bottom:18px">بتظهر في الصفحة الرئيسية وفي حساب العرسان لحد ما يتفعّلوا.</p>
+        <form id="cfgForm">
+          <div class="row2">
+            <div class="field"><label>اسم الباقة</label><input name="planName" placeholder="الباقة الكاملة"></div>
+            <div class="row2" style="gap:10px">
+              <div class="field"><label>السعر</label><input name="price" placeholder="٧٥٠"></div>
+              <div class="field"><label>العملة</label><input name="currency" placeholder="ج.م"></div>
+            </div>
+          </div>
+          <div class="field"><label>سطر تحت السعر</label><input name="planSub" placeholder="دفعة واحدة — لحد بعد الفرح بشهرين"></div>
+          <div class="field"><label>مزايا الباقة (كل سطر ميزة)</label><textarea name="planFeatures" rows="5"></textarea></div>
+          <div class="field"><label>طريقة الدفع (بتظهر للعرسان)</label><textarea name="payInfo" rows="4" placeholder="فودافون كاش: 010xxxxxxxx&#10;إنستاباي: name@instapay&#10;وابعت صورة التحويل على الواتساب"></textarea></div>
+          <div class="field"><label>رقم واتساب المنصة</label><input name="whatsapp" dir="ltr" placeholder="01xxxxxxxxx"></div>
+          <button class="btn btn-gold">حفظ</button>
+        </form>
+      </section>
+    </div></main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="owner.js?v=1"></script>
+</body>
+</html>

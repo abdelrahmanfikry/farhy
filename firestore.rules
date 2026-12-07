@@ -1,0 +1,244 @@
+rules_version = '2';
+// منصة فرحي — كل موقع عرسان تحت sites/{sid}
+// المحتوى ظاهر للضيوف بس لما الموقع يتفعّل (status == 'active')، والعرسان والمالك يشوفوه دايمًا
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSuper() { return signedIn() && exists(/databases/$(database)/documents/platformAdmins/$(request.auth.uid)); }
+    function siteDoc(sid) { return get(/databases/$(database)/documents/sites/$(sid)).data; }
+    function isOwner(sid) { return signedIn() && siteDoc(sid).ownerUid == request.auth.uid; }
+    function isAdmin(sid) { return isOwner(sid) || isSuper(); }
+    function live(sid) { return siteDoc(sid).status == 'active'; }
+    function canRead(sid) { return live(sid) || isAdmin(sid); }
+    function cfg(sid, key, def) {
+      return exists(/databases/$(database)/documents/sites/$(sid)/settings/site)
+        ? get(/databases/$(database)/documents/sites/$(sid)/settings/site).data.get(key, def)
+        : def;
+    }
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function okApproval(sid) { return request.resource.data.approved == (cfg(sid, 'moderation', false) != true); }
+    function stamped() { return request.resource.data.createdAt == request.time; }
+    function slugOk(x) { return x is string && x.matches('^[a-z0-9][a-z0-9-]{2,30}[a-z0-9]$'); }
+
+    // مالك المنصة (بيتضاف من الكونسول بس)
+    match /platformAdmins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+    // إعدادات المنصة: الأسعار وبيانات الدفع
+    match /platform/{doc} {
+      allow read: if true;
+      allow write: if isSuper();
+    }
+    // حجز الرابط — كل رابط لموقع واحد
+    match /slugs/{slug} {
+      allow get: if true;
+      allow list: if isSuper();
+      allow create: if signedIn() && slugOk(slug)
+        && request.resource.data.keys().hasOnly(['siteId', 'uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/sites/$(request.resource.data.siteId)).data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/sites/$(request.resource.data.siteId)).data.slug == slug;
+      allow delete: if isSuper();
+    }
+
+    match /sites/{sid} {
+      allow get: if true;
+      allow list: if isSuper() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['slug', 'ownerUid', 'status', 'plan', 'groom', 'bride', 'eventDate', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'pending' && request.resource.data.plan == 'free'
+        && slugOk(request.resource.data.slug)
+        && getAfter(/databases/$(database)/documents/slugs/$(request.resource.data.slug)).data.siteId == sid
+        && str(request.resource.data.groom, 1, 40) && str(request.resource.data.bride, 1, 40) && stamped();
+      allow update: if isSuper() || (isOwner(sid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'ownerUid', 'plan', 'slug', 'paidAt', 'activatedAt']));
+      allow delete: if isSuper();
+
+      // بيانات التواصل الخاصة بالعرسان — للعرسان والمالك بس
+      match /private/{doc} {
+        allow read, write: if isAdmin(sid);
+      }
+
+      match /settings/{doc} {
+        allow read: if canRead(sid);
+        allow write: if isAdmin(sid);
+      }
+  
+      // صور العروسين (بيرفعها الأدمن بس)
+      match /couple/{id} {
+        allow read: if canRead(sid);
+        allow write: if isAdmin(sid);
+      }
+  
+      match /messages/{id} {
+        allow read: if (canRead(sid) && resource.data.approved == true) || isAdmin(sid);
+        allow create: if live(sid) && cfg(sid, 'messagesOpen', true) == true
+          && request.resource.data.keys().hasOnly(['name', 'relation', 'type', 'text', 'drawing', 'audio', 'likes', 'approved', 'createdAt'])
+          && str(request.resource.data.name, 1, 40)
+          && str(request.resource.data.relation, 0, 60)
+          && str(request.resource.data.text, 0, 600)
+          && str(request.resource.data.drawing, 0, 400000)
+          && (!('audio' in request.resource.data) || str(request.resource.data.audio, 0, 700000))
+          && ((request.resource.data.type == 'text' && request.resource.data.text.size() > 0)
+              || (request.resource.data.type == 'drawing' && request.resource.data.drawing.size() > 100)
+              || (request.resource.data.type == 'voice' && request.resource.data.audio.size() > 1000))
+          && request.resource.data.likes == 0
+          && okApproval(sid) && stamped();
+        // الضيف يقدر يزوّد/ينقّص اللايك بواحد بس
+        allow update: if isAdmin(sid) || live(sid) && (
+          resource.data.approved == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && (request.resource.data.likes == resource.data.likes + 1
+              || (request.resource.data.likes == resource.data.likes - 1 && resource.data.likes > 0)));
+        allow delete: if isAdmin(sid);
+      }
+  
+      match /photos/{id} {
+        allow read: if (canRead(sid) && resource.data.approved == true) || isAdmin(sid);
+        allow create: if live(sid) && cfg(sid, 'uploadsOpen', true) == true
+          && request.resource.data.keys().hasOnly(['name', 'thumb', 'url', 'storage', 'w', 'h', 'approved', 'createdAt'])
+          && str(request.resource.data.name, 0, 40)
+          && str(request.resource.data.thumb, 100, 150000)
+          && str(request.resource.data.url, 0, 1000)
+          && str(request.resource.data.storage, 0, 200)
+          && okApproval(sid) && stamped();
+        allow update, delete: if isAdmin(sid);
+      }
+  
+      // النسخة الكاملة من الصورة (لما الصور بتتحفظ جوه Firestore)
+      match /photoFiles/{id} {
+        allow read: if isAdmin(sid)
+          || (canRead(sid) && get(/databases/$(database)/documents/sites/$(sid)/photos/$(id)).data.approved == true);
+        allow create: if live(sid) && cfg(sid, 'uploadsOpen', true) == true
+          && request.resource.data.keys().hasOnly(['data'])
+          && str(request.resource.data.data, 100, 1000000);
+        allow delete: if isAdmin(sid);
+      }
+  
+      // عدّاد قلوب لايف — أي ضيف يزوّده من 1 لـ 20 بس
+      match /stats/hearts {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['count']) && request.resource.data.count is int
+          && request.resource.data.count >= 1 && request.resource.data.count <= 20;
+        allow update: if live(sid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+          && request.resource.data.count > resource.data.count && request.resource.data.count <= resource.data.count + 20;
+      }
+  
+      // كبسولة الزمن — الضيف يكتب بس، والأدمن بس اللي يقرا
+      match /capsules/{id} {
+        allow read, delete: if isAdmin(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'text', 'createdAt'])
+          && str(request.resource.data.name, 1, 40) && str(request.resource.data.text, 1, 800) && stamped();
+      }
+  
+      // شجرة الحب — قلب بلون واسم
+      match /leaves/{id} {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'color', 'createdAt'])
+          && str(request.resource.data.name, 1, 40) && str(request.resource.data.color, 4, 9) && stamped();
+        allow delete: if isAdmin(sid);
+      }
+  
+      // بحر الأمنيات — زجاجة فيها رسالة
+      match /bottles/{id} {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'text', 'createdAt'])
+          && str(request.resource.data.name, 1, 40) && str(request.resource.data.text, 1, 300) && stamped();
+        allow delete: if isAdmin(sid);
+      }
+  
+      // حديقة الورد + جدار البصمات — اسم ولون
+      match /roses/{id} {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'color', 'createdAt'])
+          && str(request.resource.data.name, 1, 40) && str(request.resource.data.color, 4, 9) && stamped();
+        allow delete: if isAdmin(sid);
+      }
+      match /prints/{id} {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'color', 'createdAt'])
+          && str(request.resource.data.name, 1, 40) && str(request.resource.data.color, 4, 9) && stamped();
+        allow delete: if isAdmin(sid);
+      }
+  
+      // نبض واحد — نبضة كل ضيف
+      match /beats/{id} {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'bpm', 'createdAt'])
+          && str(request.resource.data.name, 1, 40) && request.resource.data.bpm is int
+          && request.resource.data.bpm >= 40 && request.resource.data.bpm <= 200 && stamped();
+        allow delete: if isAdmin(sid);
+      }
+      // بازل الصورة — قطعة لكل ضيف
+      match /pieces/{id} {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'color', 'createdAt'])
+          && str(request.resource.data.name, 1, 40) && str(request.resource.data.color, 4, 9) && stamped();
+        allow delete: if isAdmin(sid);
+      }
+  
+      // سما النجوم — نجمة باسم كل ضيف
+      match /stars/{id} {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+          && str(request.resource.data.name, 1, 40) && stamped();
+        allow delete: if isAdmin(sid);
+      }
+  
+      // تصويت لايف
+      match /votes/{id} {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['poll', 'option', 'createdAt'])
+          && request.resource.data.poll is int && request.resource.data.poll >= 0 && request.resource.data.poll < 20
+          && request.resource.data.option is int && request.resource.data.option >= 0 && request.resource.data.option < 10 && stamped();
+        allow delete: if isAdmin(sid);
+      }
+  
+      // طلبات الأغاني للدي جي
+      match /songs/{id} {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'song', 'createdAt'])
+          && str(request.resource.data.name, 1, 40) && str(request.resource.data.song, 2, 120) && stamped();
+        allow delete: if isAdmin(sid);
+      }
+  
+      // نتايج الكويز (لوحة الأوائل)
+      match /quiz/{id} {
+        allow read: if canRead(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'score', 'total', 'createdAt'])
+          && str(request.resource.data.name, 1, 40)
+          && request.resource.data.score is int && request.resource.data.total is int
+          && request.resource.data.total > 0 && request.resource.data.total <= 30
+          && request.resource.data.score >= 0 && request.resource.data.score <= request.resource.data.total
+          && stamped();
+        allow delete: if isAdmin(sid);
+      }
+  
+      // مين فتح لينك الدعوة الشخصي
+      match /opens/{id} {
+        allow read, delete: if isAdmin(sid);
+        allow create: if live(sid) && request.resource.data.keys().hasOnly(['name', 'count', 'first', 'last'])
+          && str(request.resource.data.name, 1, 60) && request.resource.data.count == 1
+          && request.resource.data.first == request.time && request.resource.data.last == request.time;
+        allow update: if live(sid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'last'])
+          && request.resource.data.count == resource.data.count + 1 && request.resource.data.last == request.time;
+      }
+  
+      match /rsvps/{id} {
+        allow read, update, delete: if isAdmin(sid);
+        allow create: if live(sid) && cfg(sid, 'rsvpOpen', true) == true
+          && request.resource.data.keys().hasOnly(['name', 'phone', 'attending', 'guests', 'note', 'createdAt'])
+          && str(request.resource.data.name, 1, 60)
+          && str(request.resource.data.phone, 0, 30)
+          && request.resource.data.attending is bool
+          && request.resource.data.guests is int
+          && request.resource.data.guests >= 0 && request.resource.data.guests <= 20
+          && str(request.resource.data.note, 0, 500)
+          && stamped();
+      }
+      }
+  }
+}

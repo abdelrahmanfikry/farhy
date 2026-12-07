@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-page="invite">
+<head>
+  <script>if (/[^/]\/$/.test(location.pathname) && !/\.html/.test(location.pathname) && location.pathname.split('/').filter(Boolean).length > 1) location.replace(location.pathname.slice(0, -1) + location.search + location.hash);</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>دعوة فرح 🤍</title>
+  <meta name="description" content="دعوة فرح — أكّد حضورك، اكتب تهنئتك، وشاركنا صورك. صُنعت على فرحي.">
+  <meta name="theme-color" content="#1c1814">
+  <meta property="og:title" content="دعوة فرح 🤍">
+  <meta property="og:description" content="افتح الدعوة وأكّد حضورك 🤍">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231c1814'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='%23c9a86a' font-family='Georgia'%3EZ%26amp;R%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Aref+Ruqaa:wght@400;700&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="site.css?v=1">
+</head>
+<body class="locked">
+  <!-- ================= INTRO (ظرف الدعوة) ================= -->
+  <div class="intro wait" id="intro" role="dialog" aria-label="Invitation">
+    <div class="intro-glow"></div>
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-card">
+        <p class="env-to" id="introTo" hidden></p>
+        <p class="env-names"><span data-bind="groomEn">Zeyad</span> <i>&amp;</i> <span data-bind="brideEn">Rawan</span></p>
+        <p class="env-sub" data-i18n="intro_sub">يتشرفان بدعوتكم</p>
+      </div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <button class="seal" id="openInvite" aria-label="Open">
+        <span data-bind="monogram">Z&amp;R</span>
+      </button>
+    </div>
+    <p class="intro-hint" data-i18n="intro_hint">اضغط على الختم لفتح الدعوة</p>
+  </div>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <div class="sticky-cta" id="stickyCta">
+    <span data-bind="dateShort"></span>
+    <a href="#rsvp" class="btn btn-gold" data-i18n="cta_rsvp">أكّد حضورك</a>
+  </div>
+
+  <div class="announce" id="announce" hidden><i class="fa-solid fa-bullhorn"></i> <span id="announceText"></span><button id="announceX" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+
+  <div class="floaters">
+    <button class="fab fab-heart" id="heartBtn" hidden aria-label="Send love"><i class="fa-solid fa-heart"></i><b id="heartCount">0</b></button>
+    <button class="fab fab-fw" id="fwBtn" hidden aria-label="Fireworks">🎆</button>
+    <button class="fab fab-voice" id="voiceBtn" hidden aria-label="Voice"><i class="fa-solid fa-microphone-lines"></i></button>
+    <button class="fab" id="musicBtn" hidden aria-label="Music"><i class="fa-solid fa-music"></i><span class="eq"><i></i><i></i><i></i></span></button>
+    <a class="fab fab-wa" id="waContact" hidden target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+  </div>
+  <audio id="music" loop preload="none"></audio>
+
+  <div class="demo-banner" id="demoBanner" hidden>
+    <i class="fa-solid fa-eye"></i> <span></span>
+  </div>
+
+  <!-- ================= NAV ================= -->
+  <header class="nav" id="nav">
+    <a href="#home" class="nav-mono" data-bind="monogram">Z&amp;R</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#home" data-i18n="nav_home">الرئيسية</a>
+      <a href="#event" data-i18n="nav_event">الحفل</a>
+      <a href="#rsvp" data-i18n="nav_rsvp">تأكيد الحضور</a>
+      <a href="#seating" data-i18n="nav_seating">ترابيزتك</a>
+      <a href="#messages" data-i18n="nav_messages">التهاني</a>
+      <a href="#photos" data-i18n="nav_photos">الصور</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="lang-btn" id="langBtn" aria-label="Language">EN</button>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section id="home" class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <canvas class="sparkles" id="sparkles" aria-hidden="true"></canvas>
+    <svg class="floral floral-tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral"/></svg>
+    <svg class="floral floral-br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral"/></svg>
+    <div class="hero-arch" id="heroArch"><img id="heroArchImg" alt=""><span class="arch-mono" data-bind="monogram">Z&amp;R</span></div>
+    <div class="hero-inner">
+      <p class="hero-to" id="heroTo" hidden></p>
+      <p class="eyebrow">SAVE THE DATE</p>
+      <h1 class="names-en">
+        <span data-bind="groomEn">Zeyad</span>
+        <span class="amp">&amp;</span>
+        <span data-bind="brideEn">Rawan</span>
+      </h1>
+      <p class="names-ar"><span data-bind="groomAr">زياد</span> و <span data-bind="brideAr">روان</span></p>
+      <p class="tagline" data-bind="tagline">بكل الحب، ندعوكم لمشاركتنا فرحة خطوبتنا</p>
+
+      <div class="ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div>
+
+      <div class="scratch-wrap" id="scratchWrap">
+      <div class="date-row" id="dateRow">
+        <span class="dr-side" id="drWeek"></span>
+        <span class="dr-mid"><b id="drDay">07</b><small id="drMonth">NOV</small></span>
+        <span class="dr-side" id="drYear"></span>
+      </div>
+      <canvas class="scratch" id="scratch" hidden></canvas>
+      </div>
+      <p class="hero-date" data-bind="dateLong"></p>
+
+      <p class="cd-label" id="cdLabel"></p>
+      <div class="countdown" id="countdown">
+        <div class="cd" data-max="100"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prg" id="rgD" cx="50" cy="50" r="46"/></svg><b id="cdD">00</b><small data-i18n="days">يوم</small></div>
+        <div class="cd"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prg" id="rgH" cx="50" cy="50" r="46"/></svg><b id="cdH">00</b><small data-i18n="hours">ساعة</small></div>
+        <div class="cd"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prg" id="rgM" cx="50" cy="50" r="46"/></svg><b id="cdM">00</b><small data-i18n="minutes">دقيقة</small></div>
+        <div class="cd"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prg" id="rgS" cx="50" cy="50" r="46"/></svg><b id="cdS">00</b><small data-i18n="seconds">ثانية</small></div>
+      </div>
+      <p class="countdown-done" id="countdownDone" hidden></p>
+
+      <div class="hero-cta">
+        <a href="#rsvp" class="btn btn-gold" data-i18n="cta_rsvp">أكّد حضورك</a>
+        <a href="#event" class="btn btn-ghost" data-i18n="cta_details">تفاصيل الحفل</a>
+      </div>
+    </div>
+    <a href="#story" class="scroll-cue" aria-label="Scroll"><span></span></a>
+  </section>
+
+  <!-- ================= POV ================= -->
+  <section id="story" class="section section-pov">
+    <div class="container narrow reveal">
+      <p class="pov-label">POV</p>
+      <blockquote class="pov-quote" data-bind="pov"></blockquote>
+      <p class="pov-sign">— <span data-bind="brideName">روان</span></p>
+    </div>
+  </section>
+
+  <!-- ================= LOVE STORY ================= -->
+  <section id="lovestory" class="section" hidden>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Our Story">
+        <p class="kicker" data-i18n="ls_kicker">من أول لحظة</p>
+        <h2 data-i18n="ls_title">حكاية حبنا</h2>
+      </header>
+      <ol class="love-line" id="loveLine"></ol>
+    </div>
+  </section>
+
+  <!-- ================= COUPLE PHOTOS ================= -->
+  <section id="couple" class="section section-couple" hidden>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Moments">
+        <p class="kicker" data-i18n="couple_kicker">لحظاتنا</p>
+        <h2 data-i18n="couple_title">حكايتنا بالصور</h2>
+      </header>
+      <div class="couple-strip reveal" id="coupleStrip"></div>
+    </div>
+  </section>
+
+  <!-- ================= EVENT ================= -->
+  <section id="event" class="section">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Celebration">
+        <p class="kicker" data-i18n="event_kicker">انضموا إلينا</p>
+        <h2 data-i18n="event_title">تفاصيل الحفل</h2>
+      </header>
+
+      <div class="event-grid">
+        <div class="event-cards reveal">
+          <article class="info-card">
+            <i class="fa-regular fa-calendar"></i>
+            <h3 data-i18n="date">التاريخ</h3>
+            <p data-bind="dateOnly"></p>
+          </article>
+          <article class="info-card">
+            <i class="fa-regular fa-clock"></i>
+            <h3 data-i18n="time">الوقت</h3>
+            <p data-bind="timeOnly"></p>
+          </article>
+          <article class="info-card">
+            <i class="fa-solid fa-location-dot"></i>
+            <h3 data-i18n="venue">المكان</h3>
+            <p><strong data-bind="venue"></strong><br><span data-bind="address"></span></p>
+          </article>
+          <article class="info-card weather-card" id="weatherCard" hidden>
+            <i class="fa-solid fa-cloud-sun"></i>
+            <h3 data-i18n="weather">الطقس المتوقع</h3>
+            <p id="weatherText"></p>
+          </article>
+          <article class="info-card" id="dressCard" hidden>
+            <i class="fa-solid fa-shirt"></i>
+            <h3 data-i18n="dress">الدريس كود</h3>
+            <p data-bind="dressCode"></p>
+          </article>
+
+          <div class="event-actions">
+            <a class="btn btn-gold" id="directionsBtn" target="_blank" rel="noopener"><i class="fa-solid fa-diamond-turn-right"></i> <span data-i18n="directions">الاتجاهات</span></a>
+            <a class="btn btn-ghost-dark" id="gcalBtn" target="_blank" rel="noopener"><i class="fa-brands fa-google"></i> <span data-i18n="gcal">Google Calendar</span></a>
+            <button class="btn btn-ghost-dark" id="icsBtn"><i class="fa-regular fa-calendar-plus"></i> <span data-i18n="ics">أضف للتقويم</span></button>
+          </div>
+        </div>
+
+        <div class="map-frame reveal">
+          <iframe id="mapFrame" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROGRAM ================= -->
+  <section id="program" class="section section-program" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Programme">
+        <p class="kicker" data-i18n="prog_kicker">ليلتنا</p>
+        <h2 data-i18n="prog_title">برنامج الحفل</h2>
+      </header>
+      <ol class="timeline" id="timeline"></ol>
+    </div>
+  </section>
+
+  <!-- ================= RSVP ================= -->
+  <section id="rsvp" class="section section-dark">
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="R.S.V.P">
+        <p class="kicker" data-i18n="rsvp_kicker">هل ستشرّفنا؟</p>
+        <h2 data-i18n="rsvp_title">تأكيد الحضور</h2>
+      </header>
+
+      <form class="rsvp-form reveal" id="rsvpForm" novalidate>
+        <div class="choice" role="radiogroup">
+          <label><input type="radio" name="attending" value="yes" checked><span><i class="fa-solid fa-champagne-glasses"></i> <b data-i18n="yes_attend">سأحضر بكل سرور</b></span></label>
+          <label><input type="radio" name="attending" value="no"><span><i class="fa-regular fa-heart"></i> <b data-i18n="no_attend">أعتذر، لن أتمكن</b></span></label>
+        </div>
+        <div class="field-row">
+          <label class="field"><span data-i18n="name">الاسم</span><input name="name" maxlength="60" required autocomplete="name"></label>
+          <label class="field"><span data-i18n="phone">رقم الموبايل (اختياري)</span><input name="phone" maxlength="30" inputmode="tel" autocomplete="tel" dir="ltr"></label>
+        </div>
+        <label class="field" id="guestsField"><span data-i18n="guests">عدد الأفراد (شاملًا أنت)</span>
+          <div class="stepper"><button type="button" data-step="-1">−</button><input name="guests" type="number" min="1" max="20" value="1"><button type="button" data-step="1">+</button></div>
+        </label>
+        <label class="field"><span data-i18n="note">رسالة قصيرة (اختياري)</span><textarea name="note" maxlength="500" rows="2"></textarea></label>
+        <button class="btn btn-gold btn-block" type="submit"><span data-i18n="send_rsvp">إرسال التأكيد</span></button>
+      </form>
+      <div class="rsvp-done" id="rsvpDone" hidden>
+        <i class="fa-solid fa-envelope-circle-check"></i>
+        <h3 id="rsvpDoneTitle"></h3>
+        <button class="link-btn" id="rsvpAgain" data-i18n="rsvp_again">إرسال تأكيد آخر</button>
+      </div>
+      <p class="closed-note" id="rsvpClosed" hidden data-i18n="rsvp_closed">تم إغلاق تأكيد الحضور. شكرًا لكم 🤍</p>
+    </div>
+  </section>
+
+  <!-- ================= SEATING ================= -->
+  <section id="seating" class="section section-soft" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Seating">
+        <p class="kicker" data-i18n="seat_kicker">مكانك محجوز</p>
+        <h2 data-i18n="seat_title">ابحث عن ترابيزتك</h2>
+      </header>
+      <div class="seat-box reveal">
+        <div class="seat-search"><i class="fa-solid fa-magnifying-glass"></i><input id="seatInput" data-i18n-ph="seat_ph" placeholder="اكتب اسمك…" autocomplete="off"></div>
+        <div class="seat-results" id="seatResults"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LIVE ================= -->
+  <section id="live" class="section section-dark" hidden>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Live">
+        <p class="kicker"><span class="live-dot"></span> <span data-i18n="live_kicker">مباشر</span></p>
+        <h2 data-i18n="live_title">تابعونا مباشرة</h2>
+        <p class="lead" data-i18n="live_lead">لو مش قادر تحضر، احضر معانا من أي مكان</p>
+      </header>
+      <div class="live-frame reveal" id="liveFrame"></div>
+    </div>
+  </section>
+
+  <!-- ================= SKY OF WISHES ================= -->
+  <section id="sky" class="section section-sky">
+    <canvas class="sky-canvas" id="skyCanvas"></canvas>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Wishes Sky">
+        <p class="kicker" data-i18n="sky_kicker">كل أمنية فانوس</p>
+        <h2 data-i18n="sky_title">سما الأمنيات</h2>
+        <p class="lead" data-i18n="sky_lead">اكتب أمنيتك للعروسين وأطلقها فانوس في السما — واضغط على أي فانوس تقرا أمنيته</p>
+      </header>
+      <div class="sky-form reveal">
+        <input id="skyWish" maxlength="140" data-i18n-ph="sky_ph" placeholder="أمنيتك للعروسين…">
+        <input id="skyName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="skySend"><i class="fa-solid fa-fire-flame-curved"></i> <span data-i18n="sky_send">أطلق الفانوس</span></button>
+      </div>
+      <div class="sky-card" id="skyCard" hidden><p id="skyCardText"></p><b id="skyCardName"></b></div>
+    </div>
+  </section>
+
+  <!-- ================= LOVE TREE ================= -->
+  <section id="tree" class="section section-tree">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Love Tree">
+        <p class="kicker" data-i18n="tree_kicker">علّق قلبك</p>
+        <h2 data-i18n="tree_title">شجرة الحب</h2>
+        <p class="lead" data-i18n="tree_lead">كل ضيف بيعلّق قلب على شجرة العروسين — اختار لونك وسيب اسمك</p>
+      </header>
+      <div class="tree-stage reveal"><canvas id="treeCanvas"></canvas><div class="tree-tip" id="treeTip" hidden></div><div class="tree-count" id="treeCount"></div></div>
+      <div class="tree-form">
+        <div class="tree-colors" id="treeColors"></div>
+        <input id="treeName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="treeAdd"><i class="fa-solid fa-heart"></i> <span data-i18n="tree_add">علّق قلبي</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONSTELLATION ================= -->
+  <section id="stars" class="section section-stars">
+    <canvas class="stars-canvas" id="starsCanvas"></canvas>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Our Stars">
+        <p class="kicker" data-i18n="st_kicker">نوّر نجمتك</p>
+        <h2 data-i18n="st_title">سما النجوم</h2>
+        <p class="lead" id="starsLead"></p>
+      </header>
+      <div class="stars-space"></div>
+      <div class="stars-form">
+        <input id="starName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="starAdd"><i class="fa-solid fa-star"></i> <span data-i18n="st_add">نوّر نجمة</span></button>
+      </div>
+      <div class="star-tip" id="starTip" hidden></div>
+    </div>
+  </section>
+
+  <!-- ================= SEA OF WISHES ================= -->
+  <section id="sea" class="section section-sea">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Sea of Wishes">
+        <p class="kicker" data-i18n="sea_kicker">ارمي زجاجتك</p>
+        <h2 data-i18n="sea_title">بحر الأمنيات</h2>
+        <p class="lead" id="seaLead"></p>
+      </header>
+    </div>
+    <div class="sea-stage"><canvas id="seaCanvas"></canvas></div>
+    <div class="container">
+      <div class="sea-form">
+        <input id="seaName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <input id="seaText" maxlength="300" data-i18n-ph="sea_ph" placeholder="اكتب أمنيتك للعروسين…">
+        <button class="btn btn-gold" id="seaAdd"><i class="fa-solid fa-wine-bottle"></i> <span data-i18n="sea_add">ارمي الزجاجة</span></button>
+      </div>
+    </div>
+    <div class="bottle-note" id="bottleNote" hidden><button class="bn-x" aria-label="close">×</button><p id="bnText"></p><b id="bnName"></b></div>
+  </section>
+
+  <!-- ================= ROSE GARDEN ================= -->
+  <section id="garden" class="section section-garden">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Rose Garden">
+        <p class="kicker" data-i18n="gd_kicker">ازرع وردتك</p>
+        <h2 data-i18n="gd_title">حديقة الورد</h2>
+        <p class="lead" id="gardenLead"></p>
+      </header>
+      <div class="garden-stage"><canvas id="gardenCanvas"></canvas><div class="tree-tip" id="gardenTip" hidden></div></div>
+      <div class="tree-form">
+        <div class="tree-colors" id="roseColors"></div>
+        <input id="roseName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="roseAdd"><i class="fa-solid fa-seedling"></i> <span data-i18n="gd_add">ازرع وردة</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINGERPRINT WALL ================= -->
+  <section id="prints" class="section section-prints">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Fingerprints">
+        <p class="kicker" data-i18n="fp_kicker">سيب بصمتك</p>
+        <h2 data-i18n="fp_title">جدار البصمات</h2>
+        <p class="lead" id="printsLead"></p>
+      </header>
+      <div class="prints-stage"><canvas id="printsCanvas"></canvas><div class="tree-tip" id="printsTip" hidden></div>
+        <button class="print-pad" id="printPad" aria-label="fingerprint"><i class="fa-solid fa-fingerprint"></i><span data-i18n="fp_hold">اضغط مطوّل بصباعك</span><i class="pad-ring"></i></button>
+      </div>
+      <div class="tree-form">
+        <div class="tree-colors" id="printColors"></div>
+        <input id="printName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ONE HEARTBEAT ================= -->
+  <section id="beat" class="section section-beat">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="One Heartbeat">
+        <p class="kicker" data-i18n="bt_kicker">قلب واحد</p>
+        <h2 data-i18n="bt_title">نبض واحد</h2>
+        <p class="lead" id="beatLead"></p>
+      </header>
+      <div class="beat-stage">
+        <div class="beat-heart" id="beatHeart">♥</div>
+        <div class="beat-bpm"><b id="beatAvg">—</b><small data-i18n="bt_avg">متوسط نبض الضيوف</small></div>
+        <canvas id="beatWave"></canvas>
+      </div>
+      <div class="beat-panel">
+        <input id="beatName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="beatCam"><i class="fa-solid fa-camera"></i> <span data-i18n="bt_cam">قيس نبضي بالكاميرا</span></button>
+        <button class="btn btn-ghost" id="beatTap"><i class="fa-solid fa-hand-pointer"></i> <span data-i18n="bt_tap">انقر مع نبضك</span></button>
+      </div>
+      <p class="beat-status" id="beatStatus"></p>
+      <video id="beatVideo" playsinline muted hidden></video>
+    </div>
+  </section>
+
+  <!-- ================= MOON ================= -->
+  <section id="moon" class="section section-moon">
+    <canvas class="stars-canvas" id="moonCanvas"></canvas>
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Full Moon">
+        <p class="kicker" data-i18n="mn_kicker">ليلة البدر</p>
+        <h2 data-i18n="mn_title">القمر بيكبر</h2>
+        <p class="lead" id="moonLead"></p>
+      </header>
+      <div class="moon-space"></div>
+    </div>
+  </section>
+
+  <!-- ================= PUZZLE ================= -->
+  <section id="puzzle" class="section section-puzzle">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Puzzle">
+        <p class="kicker" data-i18n="pz_kicker">كمّل الصورة</p>
+        <h2 data-i18n="pz_title">بازل العروسين</h2>
+        <p class="lead" id="puzzleLead"></p>
+      </header>
+      <div class="puzzle-board" id="puzzleBoard"></div>
+      <div class="tree-form">
+        <input id="pieceName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="pieceAdd"><i class="fa-solid fa-puzzle-piece"></i> <span data-i18n="pz_add">حط قطعتك</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BALLOONS ================= -->
+  <section id="balloons" class="section section-balloons">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Balloons">
+        <p class="kicker" data-i18n="bl_kicker">فرقع واقرا</p>
+        <h2 data-i18n="bl_title">بالونات التهاني</h2>
+        <p class="lead" id="balloonLead"></p>
+      </header>
+    </div>
+    <div class="balloon-sky" id="balloonSky"></div>
+    <div class="bottle-note" id="balloonNote" hidden><button class="bn-x" aria-label="close">×</button><p id="blText"></p><b id="blName"></b></div>
+  </section>
+
+  <!-- ================= MESSAGES ================= -->
+  <section id="messages" class="section">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Wishes">
+        <p class="kicker" data-i18n="msg_kicker">اترك أثرًا</p>
+        <h2 data-i18n="msg_title">دفتر التهاني</h2>
+        <p class="lead" data-i18n="msg_lead">اكتب تهنئتك، أو ارسمها بخط إيدك</p>
+      </header>
+
+      <div class="composer reveal" id="composer">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-mode="text"><i class="fa-solid fa-pen-nib"></i> <span data-i18n="write">كتابة</span></button>
+          <button class="tab" data-mode="drawing"><i class="fa-solid fa-signature"></i> <span data-i18n="draw">بخط اليد</span></button>
+          <button class="tab" data-mode="voice" id="voiceTab"><i class="fa-solid fa-microphone"></i> <span data-i18n="voice">صوتية</span></button>
+        </div>
+
+        <div class="mode mode-text active">
+          <textarea id="msgText" maxlength="600" rows="4" data-i18n-ph="msg_ph" placeholder="اكتب تهنئتك هنا…"></textarea>
+          <div class="emoji-row" id="emojiRow"></div>
+          <div class="counter"><span id="msgCount">0</span>/600</div>
+        </div>
+
+        <div class="mode mode-drawing">
+          <div class="pad-wrap">
+            <canvas id="pad" width="1000" height="500"></canvas>
+            <p class="pad-hint" id="padHint" data-i18n="pad_hint">ارسم أو اكتب هنا بإصبعك أو بالماوس</p>
+          </div>
+          <div class="pad-tools">
+            <div class="swatches" id="swatches"></div>
+            <input type="range" id="penSize" min="2" max="18" value="4" aria-label="size">
+            <button type="button" class="icon-btn" id="padUndo" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" class="icon-btn" id="padClear" title="Clear"><i class="fa-regular fa-trash-can"></i></button>
+          </div>
+        </div>
+
+        <div class="mode mode-voice">
+          <div class="rec">
+            <button type="button" class="rec-btn" id="recBtn" aria-label="Record"><i class="fa-solid fa-microphone"></i></button>
+            <div class="rec-info"><b id="recTime">0:00</b> / 0:30<p class="muted" id="recHint" data-i18n="rec_hint">اضغط وسجّل تهنئتك بصوتك (لحد 30 ثانية)</p></div>
+            <audio id="recPreview" controls hidden></audio>
+            <button type="button" class="icon-btn" id="recReset" hidden title="Reset"><i class="fa-solid fa-rotate-left"></i></button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label class="field"><span data-i18n="name">الاسم</span><input id="msgName" maxlength="40"></label>
+          <label class="field"><span data-i18n="relation">صلة القرابة (اختياري)</span><input id="msgRelation" maxlength="60"></label>
+        </div>
+        <button class="btn btn-gold btn-block" id="msgSend"><i class="fa-regular fa-paper-plane"></i> <span data-i18n="send_msg">إرسال التهنئة</span></button>
+        <p class="closed-note" id="msgClosed" hidden data-i18n="msg_closed">تم إغلاق استقبال التهاني.</p>
+      </div>
+
+      <div class="wall-head">
+        <h3><span data-i18n="wall">التهاني</span> <em id="msgTotal">0</em></h3>
+        <div class="filters" id="msgFilters">
+          <button class="chip active" data-f="all" data-i18n="all">الكل</button>
+          <button class="chip" data-f="text" data-i18n="texts">مكتوبة</button>
+          <button class="chip" data-f="drawing" data-i18n="drawings">بخط اليد</button>
+          <button class="chip" data-f="voice" data-i18n="voices">صوتية</button>
+        </div>
+      </div>
+      <div class="wall" id="wall"></div>
+      <div class="empty" id="wallEmpty" hidden><i class="fa-regular fa-envelope-open"></i><p data-i18n="no_msgs">لا توجد تهاني بعد — كن أول من يكتب!</p></div>
+      <div class="more-wrap"><button class="btn btn-ghost-dark" id="wallMore" hidden data-i18n="more">عرض المزيد</button></div>
+    </div>
+  </section>
+
+  <!-- ================= PHOTOS ================= -->
+  <section id="photos" class="section section-soft">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Memories">
+        <p class="kicker" data-i18n="ph_kicker">من عدستكم</p>
+        <h2 data-i18n="ph_title">شاركونا لحظاتكم</h2>
+        <p class="lead" data-i18n="ph_lead">ارفع الصور اللي صورتها في الحفل علشان نحتفظ بالذكرى سوا</p>
+      </header>
+
+      <div class="upload-grid reveal" id="uploadGrid">
+        <div class="qr-card">
+          <img id="qrImg" alt="QR" width="180" height="180">
+          <p data-i18n="qr_hint">امسح الكود بكاميرا موبايلك</p>
+        </div>
+        <div class="drop" id="drop" tabindex="0">
+          <i class="fa-solid fa-camera-retro"></i>
+          <p><strong data-i18n="drop_title">اضغط لاختيار الصور</strong></p>
+          <p class="muted" data-i18n="drop_sub">أو اسحبها وأفلتها هنا — حتى 20 صورة مرة واحدة</p>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
+          <input id="uploaderName" class="uploader-name" maxlength="40" data-i18n-ph="your_name_opt" placeholder="اسمك (اختياري)">
+        </div>
+      </div>
+      <div class="queue" id="queue"></div>
+      <p class="closed-note" id="uploadClosed" hidden data-i18n="upload_closed">تم إغلاق رفع الصور.</p>
+
+      <div class="wall-head">
+        <h3><span data-i18n="gallery">معرض الذكريات</span> <em id="phTotal">0</em></h3>
+      </div>
+      <div class="gallery" id="gallery"></div>
+      <div class="empty" id="galleryEmpty" hidden><i class="fa-regular fa-images"></i><p data-i18n="no_photos">لا توجد صور بعد — كن أول من يشارك!</p></div>
+      <div class="more-wrap"><button class="btn btn-ghost-dark" id="galleryMore" hidden data-i18n="more">عرض المزيد</button></div>
+    </div>
+  </section>
+
+  <!-- ================= PHOTO FRAME ================= -->
+  <section id="frame" class="section">
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Say Cheese">
+        <p class="kicker" data-i18n="fr_kicker">صورة للذكرى</p>
+        <h2 data-i18n="fr_title">صورتك بإطار الحفل</h2>
+        <p class="lead" data-i18n="fr_lead">صوّر سيلفي أو اختار صورة، وهنحطلك عليها إطار الحفل تشاركه ستوري</p>
+      </header>
+      <div class="frame-box reveal">
+        <div class="frame-stage"><canvas id="frameCanvas" width="1080" height="1350"></canvas>
+          <label class="frame-pick" id="framePick"><i class="fa-solid fa-camera"></i><b data-i18n="fr_pick">اختار صورة أو صوّر</b><input type="file" id="frameFile" accept="image/*" capture="user" hidden></label>
+        </div>
+        <div class="frame-actions" id="frameActions" hidden>
+          <button class="btn btn-gold" id="frameShare"><i class="fa-solid fa-share-nodes"></i> <span data-i18n="fr_share">مشاركة / تحميل</span></button>
+          <button class="btn btn-ghost-dark" id="frameUpload"><i class="fa-solid fa-cloud-arrow-up"></i> <span data-i18n="fr_upload">ضيفها للمعرض</span></button>
+          <button class="btn btn-ghost-dark" id="frameAgain"><i class="fa-solid fa-rotate"></i> <span data-i18n="fr_again">صورة تانية</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="quiz" class="section section-soft" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Quiz">
+        <p class="kicker" data-i18n="qz_kicker">اختبر نفسك</p>
+        <h2 data-i18n="qz_title">قد إيه تعرف العروسين؟</h2>
+      </header>
+      <div class="quiz-box reveal" id="quizBox"></div>
+      <div class="leader" id="leader" hidden><h3 data-i18n="qz_leader">لوحة الأوائل</h3><ol id="leaderList"></ol></div>
+    </div>
+  </section>
+
+  <!-- ================= PHOTO HUNT ================= -->
+  <section id="hunt" class="section section-soft" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Photo Hunt">
+        <p class="kicker" data-i18n="hunt_kicker">تحدي الليلة</p>
+        <h2 data-i18n="hunt_title">تحدي الصور 📸</h2>
+        <p class="lead" data-i18n="hunt_lead">خلّص المهام دي وصوّرها — كل صورة بتروح لمعرض الحفل على طول</p>
+      </header>
+      <div class="hunt-progress"><i id="huntBar"></i><span id="huntCount"></span></div>
+      <ul class="hunt" id="huntList"></ul>
+      <input type="file" id="huntFile" accept="image/*" capture="environment" hidden>
+    </div>
+  </section>
+
+  <!-- ================= LIVE POLLS ================= -->
+  <section id="polls" class="section" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Vote">
+        <p class="kicker"><span class="live-dot"></span> <span data-i18n="poll_kicker">تصويت لايف</span></p>
+        <h2 data-i18n="poll_title">رأيك يهمنا 😄</h2>
+      </header>
+      <div class="polls" id="pollList"></div>
+    </div>
+  </section>
+
+  <!-- ================= SONG REQUESTS ================= -->
+  <section id="songs" class="section section-dark">
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Playlist">
+        <p class="kicker" data-i18n="song_kicker">للدي جي</p>
+        <h2 data-i18n="song_title">اطلب أغنيتك</h2>
+        <p class="lead" data-i18n="song_lead">عاوز تسمع أغنية معيّنة في الحفل؟ اكتبها وهتوصل للدي جي</p>
+      </header>
+      <div class="song-form reveal">
+        <input id="songName" maxlength="120" data-i18n-ph="song_ph" placeholder="اسم الأغنية والمطرب…">
+        <input id="songBy" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="songSend"><i class="fa-solid fa-music"></i> <span data-i18n="song_send">ابعت الطلب</span></button>
+      </div>
+      <ul class="song-list" id="songList"></ul>
+    </div>
+  </section>
+
+  <!-- ================= PLAYLIST ================= -->
+  <section id="playlist" class="section" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Our Songs">
+        <p class="kicker" data-i18n="pl_kicker">موسيقانا</p>
+        <h2 data-i18n="pl_title">قايمة أغانينا</h2>
+      </header>
+      <div class="playlist-frame reveal" id="playlistFrame"></div>
+    </div>
+  </section>
+
+  <!-- ================= TIME CAPSULE ================= -->
+  <section id="capsule" class="section section-capsule">
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Time Capsule">
+        <p class="kicker" data-i18n="cap_kicker">رسالة للمستقبل</p>
+        <h2 data-i18n="cap_title">كبسولة الزمن</h2>
+        <p class="lead" id="capLead"></p>
+      </header>
+      <div class="capsule-box reveal" id="capsuleBox">
+        <div class="cap-orb"><i class="fa-solid fa-hourglass-half"></i></div>
+        <textarea id="capText" maxlength="800" rows="4" data-i18n-ph="cap_ph" placeholder="اكتب رسالة هيقروها العروسين بعد سنة…"></textarea>
+        <input id="capName" maxlength="40" data-i18n-ph="name" placeholder="الاسم">
+        <button class="btn btn-gold" id="capSend"><i class="fa-solid fa-lock"></i> <span data-i18n="cap_send">اقفل الكبسولة</span></button>
+      </div>
+      <div class="cap-sealed" id="capSealed" hidden><div class="cap-orb sealed"><i class="fa-solid fa-lock"></i></div><h3 data-i18n="cap_done">اتقفلت كبسولتك 🤍</h3><p id="capDoneText"></p></div>
+    </div>
+  </section>
+
+  <!-- ================= RECAP ================= -->
+  <section id="recap" class="section section-recap">
+    <div class="container">
+      <header class="section-head reveal" data-ghost="Our Memory">
+        <p class="kicker" data-i18n="rc_kicker">الذكرى</p>
+        <h2 data-i18n="rc_title">فيلم الليلة</h2>
+        <p class="lead" data-i18n="rc_lead">فيلم قصير بيتعمل لوحده من صوركم وتهانيكم وقلوبكم ونجومكم</p>
+      </header>
+      <button class="recap-play reveal" id="recapPlay"><i class="fa-solid fa-play"></i></button>
+    </div>
+  </section>
+  <div class="recap-film" id="recapFilm" hidden><div class="rf-bar"><i id="rfProg"></i></div><button class="rf-x" id="rfClose" aria-label="close">×</button><div class="rf-stage" id="rfStage"></div></div>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq" class="section" hidden>
+    <div class="container narrow">
+      <header class="section-head reveal" data-ghost="Questions">
+        <p class="kicker" data-i18n="faq_kicker">قبل ما تسأل</p>
+        <h2 data-i18n="faq_title">أسئلة شائعة</h2>
+      </header>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-sign">with love,</p>
+      <p class="footer-mono" data-bind="monogram">Z&amp;R</p>
+      <p class="footer-names"><span data-bind="groomEn">Zeyad</span> &amp; <span data-bind="brideEn">Rawan</span></p>
+      <p class="footer-date" data-bind="dateOnly"></p>
+      <p class="footer-tag" data-bind="hashtag"></p>
+      <div class="footer-social">
+        <a id="igLink" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <button id="waShare" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+        <button id="nativeShare" aria-label="Share"><i class="fa-solid fa-share-nodes"></i></button>
+        <button id="copyLink" aria-label="Copy"><i class="fa-solid fa-link"></i></button>
+      </div>
+      <p class="footer-copy">Made with <i class="fa-solid fa-heart"></i> · <span id="year"></span></p>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lb-close" id="lbClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Prev"><i class="fa-solid fa-chevron-right"></i></button>
+    <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Next"><i class="fa-solid fa-chevron-left"></i></button>
+    <a class="lb-dl" id="lbDl" download><i class="fa-solid fa-download"></i></a>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <canvas class="fireworks" id="fireworks" hidden></canvas>
+  <div class="pulse-flash" id="pulseFlash" hidden><div><span class="pf-heart">♥</span><h3 id="pfNames"></h3><p id="pfText"></p></div></div>
+  <div class="voice-card" id="voiceCard" hidden><div class="vc-wave"><i></i><i></i><i></i><i></i><i></i></div><div><b id="vcHello"></b><small data-i18n="vc_from">رسالة بصوت العروسين</small></div><button class="bn-x" id="vcClose" aria-label="close">×</button></div>
+
+  <!-- زخرفة نباتية (بتتكرر في أركان الغلاف) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="floral" viewBox="0 0 220 220">
+      <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+        <path class="draw" d="M4 216 C 40 150, 70 110, 130 70 S 200 20, 216 4"/>
+        <path class="draw" d="M40 160 C 30 140, 34 120, 52 110 C 56 130, 52 148, 40 160 Z"/>
+        <path class="draw" d="M64 128 C 70 106, 86 96, 104 98 C 98 116, 84 126, 64 128 Z"/>
+        <path class="draw" d="M96 96 C 96 74, 108 60, 126 56 C 126 76, 114 90, 96 96 Z"/>
+        <path class="draw" d="M134 66 C 146 50, 164 46, 178 52 C 168 66, 152 70, 134 66 Z"/>
+        <path class="draw" d="M70 140 C 92 146, 108 160, 112 178 C 92 174, 78 160, 70 140 Z"/>
+        <path class="draw" d="M118 84 C 140 88, 156 100, 160 118 C 140 114, 126 102, 118 84 Z"/>
+        <circle class="draw" cx="182" cy="34" r="8"/><circle class="draw" cx="182" cy="34" r="3"/>
+        <circle class="draw" cx="26" cy="186" r="6"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <script type="module" src="site.js?v=1"></script>
+</body>
+</html>

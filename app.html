@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>حسابي · فرحي</title>
+  <meta name="theme-color" content="#17130f">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c9a86a'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%2317130f'%3E♥%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="farhy.css?v=1">
+</head>
+<body>
+  <!-- الدخول / حساب جديد -->
+  <main class="auth" id="authView" hidden>
+    <aside class="auth-side">
+      <a class="logo" href="./"><i>♥</i>فرحي</a>
+      <div>
+        <h2>دعوة فرحكم…<br>في ٥ دقايق</h2>
+        <p>اعملوا حسابكم، وظبّطوا موقعكم، وعاينوه براحتكم.</p>
+        <ul><li>أكتر من ٢٥ ميزة تفاعلية</li><li>لوحة تحكم كاملة على الموبايل</li><li>لينك شخصي لكل ضيف</li><li>صور وتهاني الضيوف لايف</li></ul>
+      </div>
+      <small class="foot-note" style="opacity:.5">© فرحي</small>
+    </aside>
+    <section class="auth-form">
+      <form class="auth-card" id="authForm" novalidate>
+        <h1 id="authTitle">أهلًا بيكم 🤍</h1>
+        <p id="authSub">اعمل حساب جديد عشان تبدأ دعوتك</p>
+        <div class="seg"><button type="button" data-m="signup" class="on">حساب جديد</button><button type="button" data-m="login">عندي حساب</button></div>
+        <div class="err-box" id="authErr" hidden></div>
+        <div class="field"><label for="email">الإيميل</label><input id="email" type="email" autocomplete="email" required dir="ltr"></div>
+        <div class="field"><label for="pass">الباسورد</label><input id="pass" type="password" autocomplete="new-password" minlength="6" required dir="ltr"><small id="passHint">٦ حروف أو أرقام على الأقل</small></div>
+        <button class="btn btn-gold btn-block" id="authBtn">اعمل الحساب</button>
+        <p style="text-align:center;margin-top:16px"><button type="button" class="link-btn" id="forgot" hidden>نسيت الباسورد؟</button></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- بعد الدخول -->
+  <div id="appView" hidden>
+    <header class="app-top"><div class="wrap">
+      <a class="logo" href="./" style="font-size:1.5rem"><i style="width:32px;height:32px">♥</i>فرحي</a>
+      <div class="who"><span id="who"></span><button class="btn btn-soft btn-sm" id="logout">خروج</button></div>
+    </div></header>
+    <main class="app-main"><div class="wrap">
+
+      <!-- معالج إنشاء الموقع -->
+      <section class="wizard" id="wizard" hidden>
+        <div class="wz-steps"><i class="on"></i><i></i><i></i></div>
+        <form class="card" id="wzForm" novalidate>
+          <div class="wz-pane" data-step="1">
+            <h2>مين العرسان؟ 💍</h2><p>الأسامي هتظهر على الدعوة — تقدروا تغيّروها بعدين.</p>
+            <div class="row2">
+              <div class="field"><label>اسم العريس</label><input name="groom" maxlength="40" required placeholder="زياد"></div>
+              <div class="field"><label>اسم العروسة</label><input name="bride" maxlength="40" required placeholder="روان"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>اسم العريس بالإنجليزي</label><input name="groomEn" maxlength="40" required dir="ltr" placeholder="Zeyad"></div>
+              <div class="field"><label>اسم العروسة بالإنجليزي</label><input name="brideEn" maxlength="40" required dir="ltr" placeholder="Rawan"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>نوع المناسبة</label><select name="kind"><option value="engagement">خطوبة</option><option value="wedding">فرح</option><option value="katb">كتب كتاب</option></select></div>
+              <div class="field"><label>الميعاد</label><input name="eventDate" type="datetime-local" required></div>
+            </div>
+          </div>
+          <div class="wz-pane" data-step="2" hidden>
+            <h2>اختاروا الشكل ✨</h2><p>تقدروا تغيّروا الشكل والألوان في أي وقت من لوحة التحكم.</p>
+            <div class="tpl-pick" id="tplPick"></div>
+          </div>
+          <div class="wz-pane" data-step="3" hidden>
+            <h2>رابط دعوتكم 🔗</h2><p>ده اللي هتبعتوه للضيوف — حروف إنجليزي صغيرة وأرقام وشَرطة بس.</p>
+            <div class="field">
+              <div class="slug-box"><span id="slugBase"></span><input name="slug" id="slug" maxlength="32" autocomplete="off" spellcheck="false"></div>
+              <div class="slug-state" id="slugState"></div>
+            </div>
+            <div class="field"><label>رقم واتساب للتواصل (للتفعيل)</label><input name="phone" type="tel" dir="ltr" placeholder="01xxxxxxxxx" maxlength="20"></div>
+          </div>
+          <div class="err-box" id="wzErr" hidden></div>
+          <div class="wz-nav">
+            <button type="button" class="btn btn-soft" id="wzBack" hidden>→ رجوع</button>
+            <span></span>
+            <button type="button" class="btn btn-dark" id="wzNext">التالي ←</button>
+            <button type="submit" class="btn btn-gold" id="wzCreate" hidden>اعمل الدعوة 🎉</button>
+          </div>
+        </form>
+        <p style="text-align:center"><button class="link-btn" id="wzCancel" hidden>إلغاء والرجوع لمواقعي</button></p>
+      </section>
+
+      <!-- مواقعي -->
+      <section id="mySites" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+          <div><h1 class="page-title">دعواتي</h1><p class="page-sub">من هنا تدخلوا لوحة التحكم وتتابعوا حالة كل دعوة.</p></div>
+          <button class="btn btn-soft" id="newSite">+ دعوة جديدة</button>
+        </div>
+        <div id="sitesList"></div>
+      </section>
+    </div></main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="app.js?v=1"></script>
+</body>
+</html>
