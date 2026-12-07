@@ -6,12 +6,12 @@
 // 1) بيانات مشروع Firebase (من Firebase Console ← Project settings ← Your apps ← Web app)
 //    طول ما القيم دي فاضية، الموقع بيشتغل "وضع تجريبي" والبيانات بتتحفظ على الجهاز بس.
 export const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyBhmuEg0cprDxfIegg_fDiMhmNO_HO4EFM",
+  authDomain: "farhy-fd103.firebaseapp.com",
+  projectId: "farhy-fd103",
+  storageBucket: "farhy-fd103.firebasestorage.app",
+  messagingSenderId: "230076738668",
+  appId: "1:230076738668:web:f2ae2c1fb92ffbfa053c49"
 };
 
 // 2) مكان حفظ الصور:
