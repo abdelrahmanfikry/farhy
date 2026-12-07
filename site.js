@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, normName as nn, SITE, SAMPLE, platform } from './api.js?v=1';
+import { api, DEMO, OFFLINE, normName as nn, SITE, SAMPLE, platform } from './api.js?v=2';
 
 // ============================================================
 //  بوابة المنصة: الموقع موجود؟ متفعّل؟ ولا صاحبه بيعاين؟

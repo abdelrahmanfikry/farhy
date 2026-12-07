@@ -1,5 +1,5 @@
 // لوحة مالك المنصة: تفعيل الدعوات بعد الدفع، والأسعار وبيانات الدفع
-import { platform } from './api.js?v=1';
+import { platform } from './api.js?v=2';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,7 +45,8 @@ function render() {
       s.status !== 'active' ? `<button class="btn btn-gold btn-sm" data-act="active" data-id="${s.id}">✅ تفعيل</button>` : `<button class="btn btn-soft btn-sm" data-act="suspended" data-id="${s.id}">⏸️ إيقاف</button>`,
       s.status === 'suspended' ? `<button class="btn btn-soft btn-sm" data-act="pending" data-id="${s.id}">↩ مستنية</button>` : '',
       `<a class="btn btn-soft btn-sm" href="admin.html?site=${encodeURIComponent(s.id)}" target="_blank">اللوحة</a>`,
-      wa ? `<a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>` : ''
+      wa ? `<a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="https://wa.me/${wa}">واتساب</a>` : '',
+      `<button class="btn btn-sm" style="color:var(--bad)" data-del="${s.id}" title="حذف نهائي">🗑</button>`
     ].join('');
     return `<tr><td><div class="names">${esc(s.groom)} و${esc(s.bride)}</div></td>
       <td><a href="invite.html?s=${encodeURIComponent(s.slug)}" target="_blank"><code>/${esc(s.slug)}</code></a></td>
@@ -56,6 +57,15 @@ function render() {
   }).join('') : `<tr><td colspan="7" class="empty">مفيش دعوات هنا</td></tr>`;
 }
 document.addEventListener('click', async (e) => {
+  const d = e.target.closest('[data-del]');
+  if (d) {
+    const s = sites.find((x) => x.id === d.dataset.del);
+    const typed = prompt(`حذف نهائي لدعوة ${s.groom} و${s.bride} بكل صورها وتهانيها وحضورها — مفيش رجوع.\nاكتب الرابط «${s.slug}» للتأكيد:`);
+    if (typed !== s.slug) { if (typed !== null) toast('الرابط مش مطابق — ماتمسحش حاجة', true); return; }
+    d.disabled = true; toast('بنمسح…');
+    try { await platform.deleteSite(s.id); toast('اتمسحت ✓'); } catch (err) { console.error(err); toast('حصل خطأ في الحذف', true); d.disabled = false; }
+    return;
+  }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const s = sites.find((x) => x.id === b.dataset.id); const to = b.dataset.act;
   const ask = { active: `تفعيل دعوة ${s.groom} و${s.bride}؟ هتتفتح للضيوف فورًا.`, suspended: `إيقاف دعوة ${s.groom} و${s.bride}؟ الضيوف مش هيقدروا يفتحوها.`, pending: 'رجوعها لمستنية التفعيل؟' }[to];

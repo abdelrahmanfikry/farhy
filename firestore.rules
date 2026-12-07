@@ -125,6 +125,7 @@ service cloud.firestore {
           && request.resource.data.count >= 1 && request.resource.data.count <= 20;
         allow update: if live(sid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
           && request.resource.data.count > resource.data.count && request.resource.data.count <= resource.data.count + 20;
+        allow delete: if isAdmin(sid);
       }
   
       // كبسولة الزمن — الضيف يكتب بس، والأدمن بس اللي يقرا

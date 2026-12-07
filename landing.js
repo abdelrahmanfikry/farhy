@@ -61,7 +61,7 @@ document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
 // الأسعار وبيانات التواصل من لوحة المالك
 try {
-  const { platform } = await import('./api.js?v=1');
+  const { platform } = await import('./api.js?v=2');
   platform.watchConfig((c) => {
     if (c.planName) $('#planName').textContent = c.planName;
     if (c.price) $('#planPrice').innerHTML = `${c.price} <small>${c.currency || 'ج.م'}</small>`;

@@ -1,5 +1,5 @@
 // حساب العرسان: الدخول، إنشاء الدعوة، ومتابعة حالتها
-import { platform, slugify, slugValid, OFFLINE } from './api.js?v=1';
+import { platform, slugify, slugValid, OFFLINE } from './api.js?v=2';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -145,9 +145,34 @@ function renderSites() {
           <a class="btn btn-gold btn-sm" href="admin.html?site=${encodeURIComponent(s.id)}">لوحة التحكم</a>
           <a class="btn btn-line btn-sm" href="invite.html?s=${encodeURIComponent(s.slug)}" target="_blank" rel="noopener">${s.status === 'active' ? 'افتح الدعوة' : 'معاينة'}</a>
         </div>
-      </div>${pay}</article>`;
+      </div>${pay}<div class="todo" data-prog="${s.id}"></div></article>`;
   }).join('');
+  sites.forEach(loadProgress);
 }
+// خطوات تجهيز الدعوة — بتوري العرسان الناقص
+const progCache = {};
+const STEPS = [
+  ['photo', '📸', 'صورة الغلاف أو صوركم', (p) => p.hero || p.couple > 0, 'couple'],
+  ['venue', '📍', 'مكان الحفل والعنوان', (p) => !!(p.settings.venueAr && p.settings.addressAr), 'event'],
+  ['program', '🕰️', 'برنامج الليلة', (p) => !!p.settings.programAr, 'event'],
+  ['story', '💞', 'قصة حبكم', (p) => !!p.settings.loveStoryAr, 'content'],
+  ['music', '🎵', 'أغنية الخلفية', (p) => !!p.settings.musicUrl, 'content'],
+  ['guests', '👥', 'قايمة الضيوف (للينكات الشخصية)', (p) => !!(p.settings.guestList || '').trim(), 'share']
+];
+async function loadProgress(s) {
+  const box = document.querySelector(`[data-prog="${s.id}"]`); if (!box) return;
+  if (progCache[s.id]) return paintProgress(box, s, progCache[s.id]);
+  progCache[s.id] = await platform.siteProgress(s.id);
+  paintProgress(document.querySelector(`[data-prog="${s.id}"]`), s, progCache[s.id]);
+}
+function paintProgress(box, s, p) {
+  if (!box) return;
+  const done = STEPS.filter((x) => x[3](p)).length, pct = Math.round((done / STEPS.length) * 100);
+  box.innerHTML = `<div class="todo-head"><b>${pct === 100 ? 'دعوتكم كاملة 🎉' : 'كمّلوا دعوتكم'}</b><span>${done}/${STEPS.length}</span></div>
+    <div class="todo-bar"><i style="width:${pct}%"></i></div>
+    <div class="todo-list">${STEPS.map(([k, ic, t, ok]) => `<a href="admin.html?site=${encodeURIComponent(s.id)}" class="${ok(p) ? 'ok' : ''}"><span>${ok(p) ? '✓' : ic}</span>${t}</a>`).join('')}</div>`;
+}
+addEventListener('focus', () => { Object.keys(progCache).forEach((k) => delete progCache[k]); renderSites(); });
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-copy]'); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.copy); toast('اتنسخ الرابط'); } catch { prompt('انسخ الرابط:', b.dataset.copy); }

@@ -2,7 +2,7 @@
 //  طبقة البيانات: Firebase (لو متظبط) أو وضع تجريبي على الجهاز
 //  الموقع ولوحة التحكم بيكلموا الملف ده بس — مفيش Firebase مباشر في أي مكان تاني
 // ============================================================
-import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=1';
+import { FIREBASE_CONFIG, USE_FIREBASE_STORAGE, DEFAULT_SETTINGS } from './config.js?v=2';
 
 const configured = (c) =>
   !!(c && c.apiKey && c.projectId && !/your-|YOUR_/i.test(c.apiKey + c.projectId));
@@ -393,6 +393,15 @@ function platformDemo() {
     resolveSlug: async (slug) => { const id = read('slugs', {})[slug]; return id ? sites()[id] : null; },
     watchAllSites: (cb) => watch('sites', () => cb(Object.values(sites()).sort((a, b) => b.createdAt - a.createdAt))),
     updateSite: async (id, p) => { const all = sites(); all[id] = { ...all[id], ...p }; write('sites', all); },
+    deleteSite: async (id) => {
+      const all = sites(), slug = all[id]?.slug; delete all[id]; write('sites', all);
+      const sl = read('slugs', {}); delete sl[slug]; write('slugs', sl);
+      Object.keys(localStorage).filter((k) => k.startsWith('farhy_' + id + '_')).forEach((k) => localStorage.removeItem(k));
+    },
+    siteProgress: async (id) => {
+      const g = (k, d) => { try { return JSON.parse(localStorage.getItem('farhy_' + id + '_' + k)) ?? d; } catch { return d; } };
+      return { settings: g('settings', {}), couple: g('couple', []).length, hero: !!g('media', {}).hero };
+    },
     getPrivate: async (id) => read('private_' + id, {}),
     watchConfig: (cb) => watch('config', () => cb(read('config', {}))),
     saveConfig: async (p) => write('config', { ...read('config', {}), ...p })
@@ -452,6 +461,28 @@ function platformFirebase(core) {
     },
     watchAllSites: (cb) => onSnapshot(collection(db, 'sites'), (s) => cb(s.docs.map(row).sort((a, b) => b.createdAt - a.createdAt)), (e) => { console.error(e); cb([]); }),
     updateSite: (id, p) => updateDoc(doc(db, 'sites', id), { ...p, ...(p.status === 'active' ? { activatedAt: serverTimestamp() } : {}) }),
+    // حذف دعوة بكل بياناتها (للمالك بس)
+    deleteSite: async (id) => {
+      const site = (await getDoc(doc(db, 'sites', id))).data();
+      for (const c of ['settings', 'private', 'couple', 'messages', 'photos', 'photoFiles', 'rsvps', 'opens', 'quiz', 'capsules', 'votes', 'songs', 'leaves', 'stars', 'bottles', 'roses', 'prints', 'beats', 'pieces', 'stats']) {
+        try {
+          const snap = await fs.getDocs(collection(db, 'sites', id, c));
+          for (let i = 0; i < snap.docs.length; i += 400) { const b = writeBatch(db); snap.docs.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); }
+        } catch (e) { console.warn('cleanup', c, e.code); }
+      }
+      const b = writeBatch(db);
+      if (site?.slug) b.delete(doc(db, 'slugs', site.slug));
+      b.delete(doc(db, 'sites', id));
+      await b.commit();
+    },
+    siteProgress: async (id) => {
+      const [st, cp, md] = await Promise.all([
+        getDoc(doc(db, 'sites', id, 'settings', 'site')).then((d) => d.data() || {}).catch(() => ({})),
+        fs.getDocs(query(collection(db, 'sites', id, 'couple'), fs.limit(1))).then((s) => s.size).catch(() => 0),
+        getDoc(doc(db, 'sites', id, 'settings', 'media')).then((d) => d.data() || {}).catch(() => ({}))
+      ]);
+      return { settings: st, couple: cp, hero: !!md.hero };
+    },
     getPrivate: async (id) => { try { return (await getDoc(doc(db, 'sites', id, 'private', 'info'))).data() || {}; } catch { return {}; } },
     watchConfig: (cb) => onSnapshot(doc(db, 'platform', 'config'), (d) => cb(d.data() || {}), () => cb({})),
     saveConfig: (p) => setDoc(doc(db, 'platform', 'config'), p, { merge: true })

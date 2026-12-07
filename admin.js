@@ -1,4 +1,4 @@
-import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey, SITE, platform } from './api.js?v=1';
+import { api, DEMO, OFFLINE, makeImageVariants, normName, slugKey, SITE, platform } from './api.js?v=2';
 if (!api) { location.replace('app.html'); await new Promise(() => {}); }
 const SITE_URL = new URL(SITE.slug, location.href.replace(/[^/]*$/, '')).href;
 // أي تعديل للأسماء أو الميعاد يتزامن مع بطاقة الموقع في المنصة
